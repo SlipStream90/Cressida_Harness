@@ -63,6 +63,12 @@ if ($null -ne $pyRoot) {
         Invoke-Check 'mypy'   'uv' @('run', 'mypy', '.')          $pyRoot
         # pytest exit 5 = no tests collected, which is fine before tests exist.
         Invoke-Check 'pytest' 'uv' @('run', 'pytest', '-q')       $pyRoot @(0, 5)
+        # Average cyclomatic complexity rank A (<=5) per ARCHITECTURE.md §17.
+        Invoke-Check 'xenon' 'uv' @(
+            'run', 'xenon', '--max-average', 'A', '--max-modules', 'A', '--max-absolute', 'B',
+            'harness_py', 'voiced', 'routerd', 'hwreport'
+        ) $pyRoot
+        Invoke-Check 'import-linter' 'uv' @('run', 'lint-imports') $pyRoot
     } else {
         $failures += 'uv is not on PATH but a Python pyproject.toml exists'
     }

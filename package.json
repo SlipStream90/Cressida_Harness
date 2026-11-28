@@ -10,11 +10,19 @@
   "scripts": {
     "typecheck": "tsc -b",
     "test": "vitest run --passWithNoTests",
-    "verify": "pnpm run typecheck && pnpm run test"
+    "verify": "pnpm run typecheck && pnpm run test && pnpm run quality",
+    "quality": "depcruise packages --config .dependency-cruiser.cjs --output-type err && jscpd packages python",
+    "quality:report": "depcruise packages --config .dependency-cruiser.cjs --output-type metrics"
   },
   "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@swc/core": "^1.16.22",
     "@types/node": "^26.6.11",
+    "dependency-cruiser": "^18.9.0",
+    "eslint": "^10.16.0",
+    "jscpd": "^5.4.3",
     "typescript": "^7.0.2",
+    "typescript-eslint": "^8.74.0",
     "vitest": "^5.1.2"
   }
 }

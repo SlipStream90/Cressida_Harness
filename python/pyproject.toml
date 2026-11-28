@@ -6,7 +6,13 @@
 members = ["harness_py", "voiced", "routerd", "hwreport"]
 
 [dependency-groups]
-dev = ["mypy>=1.13", "ruff>=0.8", "pytest>=8.3"]
+dev = [
+    "mypy>=1.13",
+    "ruff>=0.8",
+    "pytest>=8.3",
+    "xenon>=0.9.3",
+    "import-linter>=2.17",
+]
 
 [tool.mypy]
 python_version = "3.11"
@@ -29,3 +35,14 @@ select = ["E", "F", "W", "I", "N", "UP", "B", "A", "C4", "SIM", "TCH", "RUF"]
 [tool.pytest.ini_options]
 testpaths = ["harness_py", "voiced", "routerd", "hwreport"]
 addopts = "-q"
+
+# Import-graph gate (ARCHITECTURE.md §17: no import cycles, low coupling).
+# One layers contract covers both rules it needs to hold: a sidecar may use the
+# shared runtime, and sidecars never import each other.
+[tool.importlinter]
+root_packages = ["harness_py", "voiced", "routerd", "hwreport"]
+
+[[tool.importlinter.contracts]]
+name = "Sidecars use the shared runtime and never each other"
+type = "layers"
+layers = ["voiced | routerd | hwreport", "harness_py"]

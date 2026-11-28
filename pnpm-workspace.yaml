@@ -1,2 +1,9 @@
 packages:
   - 'packages/*'
+
+# Native build scripts must be allowed explicitly (pnpm 11+ `allowBuilds`).
+# @swc/core is dependency-cruiser's parser: TypeScript 7.0's API lacks what
+# dependency-cruiser needs, and swc avoids the TS compiler API entirely
+# (ARCHITECTURE.md ADR-001c).
+allowBuilds:
+  '@swc/core': true

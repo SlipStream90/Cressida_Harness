@@ -1,0 +1,89 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+# The Windows runner is required (ARCHITECTURE.md §17): Windows is the primary
+# target and its process, path and file-lock behaviour is where this project
+# breaks. Linux runs alongside it to keep the sidecars portable.
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  typescript:
+    name: TypeScript (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-latest]
+    steps:
+      - uses: actions/checkout@v6
+
+      # pnpm/setup installs pnpm and Node, and runs pnpm install itself.
+      # The pnpm version comes from packageManager in package.json.
+      - name: Install pnpm and Node.js
+        uses: pnpm/setup@v3.1.2
+        with:
+          runtime: node@24
+          cache: true
+
+      - name: Typecheck (tsc --strict, project references)
+        run: pnpm run typecheck
+
+      - name: Test
+        run: pnpm run test
+
+      - name: Quality gates (import cycles, module boundaries, duplication)
+        run: pnpm run quality
+
+      - name: Metrics report (fan-in/fan-out, not a gate yet)
+        run: pnpm run quality:report
+
+  python:
+    name: Python (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-latest]
+    defaults:
+      run:
+        working-directory: python
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v9
+        with:
+          enable-cache: true
+
+      - name: Sync the workspace
+        run: uv sync --locked --all-packages
+
+      - name: Ruff
+        run: uv run ruff check .
+
+      - name: Mypy (strict)
+        run: uv run mypy .
+
+      - name: Pytest
+        # Exit 5 is "no tests collected", which is fine until tests exist.
+        shell: bash
+        run: |
+          set +e
+          uv run pytest -q
+          code=$?
+          if [ "$code" -eq 0 ] || [ "$code" -eq 5 ]; then exit 0; fi
+          exit "$code"
+
+      - name: Complexity (average rank A)
+        run: uv run xenon --max-average A --max-modules A --max-absolute B harness_py voiced routerd hwreport
+
+      - name: Import contracts
+        run: uv run lint-imports

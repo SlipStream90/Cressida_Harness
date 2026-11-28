@@ -182,7 +182,7 @@ Built alongside the harness, in this order. Each milestone unlocks a harness cap
 ## 5. Week 1 task list
 
 - [x] Create the monorepo: `packages/{contracts,server,web}` (pnpm, TS) + `python/{harness_py,voiced,routerd,hwreport}` (uv) + `docs/` (move these three docs into `docs/`).
-- [ ] CI: Windows + Linux runners; TS: `tsc --strict`, ESLint (untyped rules only for now — `typescript-eslint` does not support TypeScript 7.0.2 typed linting, ARCHITECTURE ADR-001c), vitest; Python: ruff, mypy, pytest; complexity/duplication/cycle gates with your thresholds in both languages; contract-codegen freshness check.
+- [ ] CI: Windows + Linux runners; TS: `tsc --strict`, ESLint (**open:** `typescript-eslint` throws on TypeScript 7.0, ARCHITECTURE ADR-001c — config is written, runner needs a route), vitest; Python: ruff, mypy, pytest; complexity/duplication/cycle gates with your thresholds in both languages; contract-codegen freshness check.
 - [ ] `contracts/`: JSON Schemas for `HarnessEvent`, task, approval; generate zod/TS + Pydantic.
 - [ ] `domain/` types and task state machine (pure, fully unit-tested).
 - [ ] `store/` with `app.db` schema v1, outbox table, migration runner, snapshot helper.
