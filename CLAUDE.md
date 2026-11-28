@@ -17,7 +17,7 @@ Specs: `docs/PRD.md` (what), `docs/ARCHITECTURE.md` (how), `docs/PLAN.md` (order
 | UI | React + Vite + TypeScript, PWA (versions pinned when the web lane lands) |
 | Python sidecars | Python 3.11+ (3.15.1 installed), `mypy --strict`, JSON-RPC over stdio |
 | Tests | vitest (TS), pytest (Python) |
-| Lint | ESLint (TS), ruff (Python) |
+| Lint | ESLint (TS, untyped rules — see ADR-001c), ruff (Python) |
 
 **Forbidden without an ADR in `docs/ARCHITECTURE.md` §3:** any ORM (Prisma, Drizzle, TypeORM, SQLAlchemy), Postgres or any networked DB, Next.js, Electron/Tauri in the core, Redis or an external queue, Docker for the dev loop, Zustand/Redux/MobX, a CSS-in-JS runtime, LangChain or any agent framework, axios (use `fetch`), moment/dayjs, lodash, Express/Nest, Alembic, FastAPI in sidecars, hand-written cross-language types.
 
