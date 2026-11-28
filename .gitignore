@@ -1,0 +1,40 @@
+# Node / pnpm
+node_modules/
+.pnpm-store/
+dist/
+build/
+*.tsbuildinfo
+.vite/
+coverage/
+
+# Python / uv
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+*.egg-info/
+
+# Secrets and local config
+.env
+.env.*
+!.env.example
+.claude/settings.local.json
+
+# Harness runtime data (lives in %LOCALAPPDATA%\CressidaHarness, never in the repo)
+*.db
+*.db-wal
+*.db-shm
+audit.log
+logs/
+backups/
+.harness-worktrees/
+voice/models/
+
+# Editors / OS
+.vscode/
+.idea/
+Thumbs.db
+desktop.ini
