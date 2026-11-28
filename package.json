@@ -3,14 +3,15 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "packageManager": "pnpm@12.3.4",
+  "packageManager": "pnpm@12.23.0",
   "engines": {
     "node": ">=22"
   },
   "scripts": {
     "typecheck": "tsc -b",
+    "lint": "eslint .",
     "test": "vitest run --passWithNoTests",
-    "verify": "pnpm run typecheck && pnpm run test && pnpm run quality",
+    "verify": "pnpm run typecheck && pnpm run lint && pnpm run test && pnpm run quality",
     "quality": "depcruise packages --config .dependency-cruiser.cjs --output-type err && jscpd packages python",
     "quality:report": "depcruise packages --config .dependency-cruiser.cjs --output-type metrics"
   },
@@ -18,10 +19,11 @@
     "@eslint/js": "^10.0.1",
     "@swc/core": "^1.16.22",
     "@types/node": "^26.6.11",
+    "@typescript/native": "npm:typescript@^7.0.2",
     "dependency-cruiser": "^18.9.0",
     "eslint": "^10.16.0",
     "jscpd": "^5.4.3",
-    "typescript": "^7.0.2",
+    "typescript": "npm:@typescript/typescript6@^6.0.2",
     "typescript-eslint": "^8.74.0",
     "vitest": "^5.1.2"
   }

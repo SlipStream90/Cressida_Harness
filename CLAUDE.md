@@ -9,7 +9,7 @@ Specs: `docs/PRD.md` (what), `docs/ARCHITECTURE.md` (how), `docs/PLAN.md` (order
 
 | Layer | Locked choice |
 |---|---|
-| Core runtime | Node 22+ (24.22.1 installed), TypeScript 7.x, `tsc --strict` via `tsc -b` |
+| Core runtime | Node 22+ (24.22.1 installed), TypeScript 7.x native compiler as `@typescript/native`, `tsc --strict` via `tsc -b`. The `typescript` entry is deliberately an alias for classic TS 6 — it exists only so `typescript-eslint` can load a compiler API (ADR-001c). Do not "fix" it. |
 | Monorepo | pnpm 12 workspaces (`packages/*`), uv workspace (`python/*`) |
 | Server | Fastify + `ws` |
 | Validation | zod (TS) / Pydantic v2 (Python) — generated from JSON Schema only |

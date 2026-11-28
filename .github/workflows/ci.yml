@@ -36,6 +36,9 @@ jobs:
       - name: Typecheck (tsc --strict, project references)
         run: pnpm run typecheck
 
+      - name: Lint (ESLint)
+        run: pnpm run lint
+
       - name: Test
         run: pnpm run test
 

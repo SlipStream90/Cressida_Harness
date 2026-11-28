@@ -1,0 +1,6 @@
+# Normalise every text file to LF in the repository and check it out as LF on
+# Windows too. The Windows and Linux CI runners then see byte-identical files,
+# so anything that hashes or diffs file contents agrees across both. Without
+# this, a global core.autocrlf=true rewrites line endings on every checkout and
+# warns on every `git add`.
+* text=auto eol=lf

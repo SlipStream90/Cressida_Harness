@@ -55,7 +55,7 @@ module.exports = {
     {
       name: 'no-dev-dep-in-production-code',
       severity: 'error',
-      from: { path: '^packages/.+/src/', pathNot: '\.(test|spec)\.tsx?$' },
+      from: { path: '^packages/.+/src/', pathNot: '\\.(test|spec)\\.tsx?$' },
       to: { dependencyTypes: ['npm-dev'] },
     },
   ],

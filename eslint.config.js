@@ -1,10 +1,11 @@
 import js from '@eslint/js';
 import tseslint from 'typescript-eslint';
 
-// Untyped linting only: typescript-eslint supports TypeScript >=4.8.4 <6.1.0
-// and this project is pinned to 7.x (ARCHITECTURE.md ADR-001c). Type safety
-// comes from `tsc --strict` and zod at the boundaries, not from ESLint.
-// Thresholds back the quality targets in ARCHITECTURE.md §17.
+// Untyped linting only. typescript-eslint reads the classic TypeScript 6 API,
+// which this project installs under the `typescript` alias purely for tooling;
+// `tsc -b` runs the native 7.x from `@typescript/native` (ARCHITECTURE.md
+// ADR-001c). Type safety comes from `tsc --strict` and zod at the boundaries,
+// not from ESLint. Thresholds back the quality targets in ARCHITECTURE.md §17.
 
 export default tseslint.config(
   {
@@ -12,6 +13,14 @@ export default tseslint.config(
   },
   js.configs.recommended,
   tseslint.configs.recommended,
+  {
+    // Tool configs are CommonJS; without this `module` reads as undefined.
+    files: ['**/*.cjs'],
+    languageOptions: {
+      sourceType: 'commonjs',
+      globals: { module: 'writable', require: 'readonly', __dirname: 'readonly' },
+    },
+  },
   {
     files: ['**/*.ts', '**/*.tsx'],
     rules: {
