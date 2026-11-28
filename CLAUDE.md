@@ -1,25 +1,25 @@
 # CLAUDE.md — Cressida Harness
 
 Local-first control plane for supervising parallel AI coding agents on Windows.
-Specs: `PRD.md` (what), `ARCHITECTURE.md` (how), `PLAN.md` (order of work).
+Specs: `docs/PRD.md` (what), `docs/ARCHITECTURE.md` (how), `docs/PLAN.md` (order of work).
 
-**Read `PLAN.md` before writing code. Build only the current phase.**
+**Read `docs/PLAN.md` before writing code. Build only the current phase.**
 
 ## Stack — exact, no substitutions
 
 | Layer | Locked choice |
 |---|---|
-| Core runtime | Node 22+, TypeScript 5.x, `tsc --strict` |
-| Monorepo | pnpm workspaces (`packages/*`), uv workspace (`python/*`) |
+| Core runtime | Node 22+ (24.22.1 installed), TypeScript 7.x, `tsc --strict` via `tsc -b` |
+| Monorepo | pnpm 12 workspaces (`packages/*`), uv workspace (`python/*`) |
 | Server | Fastify + `ws` |
 | Validation | zod (TS) / Pydantic v2 (Python) — generated from JSON Schema only |
 | DB | `better-sqlite3`, WAL mode, raw SQL + hand-written forward-only migrations |
-| UI | React 18 + Vite + TypeScript, PWA |
-| Python sidecars | Python 3.11+, `mypy --strict`, JSON-RPC over stdio |
+| UI | React + Vite + TypeScript, PWA (versions pinned when the web lane lands) |
+| Python sidecars | Python 3.11+ (3.15.1 installed), `mypy --strict`, JSON-RPC over stdio |
 | Tests | vitest (TS), pytest (Python) |
 | Lint | ESLint (TS), ruff (Python) |
 
-**Forbidden without an ADR in `ARCHITECTURE.md` §3:** any ORM (Prisma, Drizzle, TypeORM, SQLAlchemy), Postgres or any networked DB, Next.js, Electron/Tauri in the core, Redis or an external queue, Docker for the dev loop, Zustand/Redux/MobX, a CSS-in-JS runtime, LangChain or any agent framework, axios (use `fetch`), moment/dayjs, lodash, Express/Nest, Alembic, FastAPI in sidecars, hand-written cross-language types.
+**Forbidden without an ADR in `docs/ARCHITECTURE.md` §3:** any ORM (Prisma, Drizzle, TypeORM, SQLAlchemy), Postgres or any networked DB, Next.js, Electron/Tauri in the core, Redis or an external queue, Docker for the dev loop, Zustand/Redux/MobX, a CSS-in-JS runtime, LangChain or any agent framework, axios (use `fetch`), moment/dayjs, lodash, Express/Nest, Alembic, FastAPI in sidecars, hand-written cross-language types.
 
 ## Directory rules
 
@@ -48,7 +48,7 @@ docs/                 phase-log.md, WORKFLOW.md
 - **Use the simplest approach that passes the tests.** Direct, boring, explicit code.
 - **No premature abstractions.** No interface, factory, generic, base class, plugin system or dependency-injection container until there are **three** real call sites. `ProviderAdapter` (ARCHITECTURE §7) is the one pre-approved interface.
 - **No unsolicited files.** Do not create helper, util, barrel (`index.ts` re-exports), config, README, example, demo or script files that were not asked for. `shared/`, `common/`, `utils/`, `helpers/` and `misc/` directories are banned — put code in the module that owns it.
-- **No scope creep.** Implement exactly the requested item from `PLAN.md`. Found something else broken or missing? Say so in one line; do not fix it in the same change.
+- **No scope creep.** Implement exactly the requested item from `docs/PLAN.md`. Found something else broken or missing? Say so in one line; do not fix it in the same change.
 - **No speculative features.** No config flag, option or parameter without a current caller. No "future-proofing".
 - **Delete, don't deprecate.** This is pre-1.0 with one user; remove dead code instead of keeping a compatibility path.
 - **No new dependency** without asking first, with the reason and what it replaces.
@@ -78,16 +78,17 @@ uv run ruff check python/
 uv run pytest          # Python tests
 ```
 
-`pnpm verify` runs the TS set; `scripts/verify.ps1` runs everything (and is what the Stop hook runs).
-A change is done when the relevant commands above pass. Do not report completion on "looks right".
+`pnpm verify` runs the TS set; `scripts\verify.ps1` runs everything (and is what the Stop hook runs).
+It skips checks that do not exist yet and names them in its output — `lint`, `contracts:check` and
+`quality` arrive with the v0.1 CI and contracts items. A change is done when the relevant commands
+above pass. Do not report completion on "looks right".
 
 ## Git
 
-- Not a repository yet — `git init` before the first commit.
 - Commit only when asked. One phase item per commit. Never `--no-verify`.
 - Never push, open a PR, merge or force-push without being asked.
 - Branch off `main`; never commit directly to `main` once branches exist.
 
 ## Workflow
 
-One `PLAN.md` item at a time: scaffold and types first, implement, run the verification commands, tick the box in `PLAN.md`, commit, then `/clear`. Full loop in `docs/WORKFLOW.md`.
+One `docs/PLAN.md` item at a time: scaffold and types first, implement, run the verification commands, tick the box in `docs/PLAN.md`, commit, then `/clear`. Full loop in `docs/WORKFLOW.md`.

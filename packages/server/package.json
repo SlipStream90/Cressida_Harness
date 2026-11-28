@@ -1,0 +1,10 @@
+{
+  "name": "@harness/server",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "./dist/index.js",
+  "dependencies": {
+    "@harness/contracts": "workspace:*"
+  }
+}

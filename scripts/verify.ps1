@@ -14,12 +14,12 @@ function Test-Exe($name) {
     return ($null -ne $c)
 }
 
-function Invoke-Check($label, $exe, $exeArgs, $workDir) {
+function Invoke-Check($label, $exe, $exeArgs, $workDir, $okCodes = @(0)) {
     Push-Location $workDir
     try {
         Write-Host "--- $label" -ForegroundColor Cyan
         & $exe @exeArgs
-        if ($LASTEXITCODE -ne 0) {
+        if ($okCodes -notcontains $LASTEXITCODE) {
             $script:failures += "$label (exit $LASTEXITCODE)"
         } else {
             $script:ran += $label
@@ -61,7 +61,8 @@ if ($null -ne $pyRoot) {
     if (Test-Exe 'uv') {
         Invoke-Check 'ruff'   'uv' @('run', 'ruff', 'check', '.') $pyRoot
         Invoke-Check 'mypy'   'uv' @('run', 'mypy', '.')          $pyRoot
-        Invoke-Check 'pytest' 'uv' @('run', 'pytest', '-q')       $pyRoot
+        # pytest exit 5 = no tests collected, which is fine before tests exist.
+        Invoke-Check 'pytest' 'uv' @('run', 'pytest', '-q')       $pyRoot @(0, 5)
     } else {
         $failures += 'uv is not on PATH but a Python pyproject.toml exists'
     }

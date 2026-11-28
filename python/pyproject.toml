@@ -1,0 +1,31 @@
+# Virtual workspace root for the Python sidecars (ARCHITECTURE.md ADR-001b).
+# The harness core is TypeScript; these members are supervised sidecars that
+# talk JSON-RPC over stdio and share the generated contracts.
+
+[tool.uv.workspace]
+members = ["harness_py", "voiced", "routerd", "hwreport"]
+
+[dependency-groups]
+dev = ["mypy>=1.13", "ruff>=0.8", "pytest>=8.3"]
+
+[tool.mypy]
+python_version = "3.11"
+strict = true
+warn_unreachable = true
+disallow_any_explicit = true
+namespace_packages = true
+explicit_package_bases = true
+mypy_path = "harness_py/src:voiced/src:routerd/src:hwreport/src"
+exclude = '(^|/)\.venv/'
+
+[tool.ruff]
+target-version = "py311"
+line-length = 100
+extend-exclude = [".venv"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "N", "UP", "B", "A", "C4", "SIM", "TCH", "RUF"]
+
+[tool.pytest.ini_options]
+testpaths = ["harness_py", "voiced", "routerd", "hwreport"]
+addopts = "-q"

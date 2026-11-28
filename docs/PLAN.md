@@ -181,7 +181,7 @@ Built alongside the harness, in this order. Each milestone unlocks a harness cap
 
 ## 5. Week 1 task list
 
-- [ ] Create the monorepo: `packages/{contracts,server,web}` (pnpm, TS) + `python/{harness_py,voiced,routerd,hwreport}` (uv) + `docs/` (move these three docs into `docs/`).
+- [x] Create the monorepo: `packages/{contracts,server,web}` (pnpm, TS) + `python/{harness_py,voiced,routerd,hwreport}` (uv) + `docs/` (move these three docs into `docs/`).
 - [ ] CI: Windows + Linux runners; TS: `tsc --strict`, ESLint, vitest; Python: ruff, mypy, pytest; complexity/duplication/cycle gates with your thresholds in both languages; contract-codegen freshness check.
 - [ ] `contracts/`: JSON Schemas for `HarnessEvent`, task, approval; generate zod/TS + Pydantic.
 - [ ] `domain/` types and task state machine (pure, fully unit-tested).

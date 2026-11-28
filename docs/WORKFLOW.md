@@ -7,7 +7,7 @@ One slice per session. Never build a whole phase in one continuous session: as t
 **1. Open a fresh session.** First message:
 
 ```
-Read @CLAUDE.md and @PLAN.md. We are on <phase>, item <n>. Do not write code yet — tell me your plan for that item only.
+Read @CLAUDE.md and @docs/PLAN.md. We are on <phase>, item <n>. Do not write code yet — tell me your plan for that item only.
 ```
 
 For anything involving new structure, enter Plan Mode first (`Shift+Tab` twice) and let it read `PRD.md` / `ARCHITECTURE.md` before it proposes anything.
@@ -17,7 +17,7 @@ For anything involving new structure, enter Plan Mode first (`Shift+Tab` twice) 
 **3. Tests before logic** for the pure core (`domain/`, `orchestrator/`, gate, reward functions):
 
 ```
-Write the tests for <item> from the acceptance criteria in @PRD.md first. Run them and confirm they fail. Do not modify the test files while implementing.
+Write the tests for <item> from the acceptance criteria in @docs/PRD.md first. Run them and confirm they fail. Do not modify the test files while implementing.
 ```
 
 **4. Implement the one item.** Say explicitly: *only item `<n>`*. If it proposes extra files, abstractions or refactors, say no — they belong in a later slice or nowhere.
@@ -47,7 +47,7 @@ Use `/compact` instead of `/clear` only mid-slice, when the work is genuinely un
 At the end of a phase, the Exit criteria boxes in `PLAN.md` must all be ticked from **real daily use**, not a demo. Then:
 
 ```
-Review the v0.x slice against @PRD.md and @ARCHITECTURE.md. List anything we built that is not in the spec, and anything in the spec we skipped.
+Review the v0.x slice against @docs/PRD.md and @docs/ARCHITECTURE.md. List anything we built that is not in the spec, and anything in the spec we skipped.
 ```
 
 Cut what crept in before starting the next phase. Update `PRD.md` / `ARCHITECTURE.md` for anything that genuinely changed.
