@@ -154,6 +154,16 @@ function generatePy(outDir) {
     '--no-cache', // a .ruff_cache beside the output would look like generated code
     outDir,
   ]);
+
+  // Last, after every tool has had its turn: datamodel-codegen and ruff write
+  // CRLF on Windows, but .gitattributes stores these files as LF. Left alone,
+  // the Windows CI runner would regenerate CRLF, compare it against an LF
+  // checkout and report every contract stale. The TS side needs no such step
+  // because writeFileSync does not translate newlines.
+  for (const pyFile of readdirSync(outDir).filter((f) => f.endsWith('.py')).sort()) {
+    const full = join(outDir, pyFile);
+    writeFileSync(full, readFileSync(full, 'utf8').replaceAll('\r\n', '\n'));
+  }
 }
 
 /**
