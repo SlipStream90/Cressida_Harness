@@ -61,8 +61,9 @@ if ($null -ne $pyRoot) {
     if (Test-Exe 'uv') {
         Invoke-Check 'ruff'   'uv' @('run', 'ruff', 'check', '.') $pyRoot
         Invoke-Check 'mypy'   'uv' @('run', 'mypy', '.')          $pyRoot
-        # pytest exit 5 = no tests collected, which is fine before tests exist.
-        Invoke-Check 'pytest' 'uv' @('run', 'pytest', '-q')       $pyRoot @(0, 5)
+        # Exit 5 is "collected nothing", which used to be tolerated and is now a
+        # failure: every PLAN item ships with tests (CLAUDE.md).
+        Invoke-Check 'pytest' 'uv' @('run', 'pytest', '-q')       $pyRoot
         # Average cyclomatic complexity rank A (<=5) per ARCHITECTURE.md §17.
         Invoke-Check 'xenon' 'uv' @(
             'run', 'xenon', '--max-average', 'A', '--max-modules', 'A', '--max-absolute', 'B',

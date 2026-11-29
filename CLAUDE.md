@@ -59,7 +59,9 @@ docs/                 phase-log.md, WORKFLOW.md
 
 ## Testing rules
 
+- **Every `docs/PLAN.md` item ships with tests, and no item is ticked without them.** Write or extend the suite as part of the slice, not afterwards. If an item genuinely has no behaviour to assert, say so in one line in `docs/phase-log.md` and name what the static checks cover instead — do not leave the box ticked on a silent gap. A green `pnpm test` that collected nothing is not a pass.
 - **Tests first for the pure core** (`domain/`, `orchestrator/`, gate logic, reward functions): write the tests from the PRD acceptance criteria, run them, confirm they fail, then implement.
+- **Assert against behaviour, not against the implementation.** A test that only restates what the code does catches nothing. Prove the check fails on bad input, not just that it passes on good input.
 - **Do not modify a test file while making it pass.** If a test looks wrong, stop and ask.
 - Adapters are tested against recorded replay fixtures, never a live CLI.
 - Crash-recovery tests kill `harnessd` mid-turn.

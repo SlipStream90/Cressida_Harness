@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "request_id": "01JQBX7Y8ZABCDEFGHJKMNPQRW",
+  "task_id": "01JQBX7Y8ZABCDEFGHJKMNPQRT",
+  "tier": 2,
+  "tool": "git_push",
+  "args": { "remote": "origin", "branch": "harness/01JQBX7Y8ZABCDEFGHJKMNPQRT" },
+  "challenge": "amber lighthouse",
+  "status": "pending",
+  "expires_at": "2026-11-29T12:05:00Z",
+  "resolved_by": null,
+  "resolved_via": null
+}

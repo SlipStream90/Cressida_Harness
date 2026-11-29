@@ -2,7 +2,13 @@
   "extends": "../../tsconfig.base.json",
   "compilerOptions": {
     "rootDir": "src",
-    "outDir": "dist"
+    "outDir": "dist",
+    // Required, not tidying: TypeScript 7.0 does not pick @types/node up
+    // automatically from this package's own node_modules/@types under pnpm's
+    // isolated layout, so `node:fs` in the tests fails to resolve without it
+    // (ARCHITECTURE.md ADR-001c). Bare package imports resolve fine; this
+    // affects global type packages only.
+    "types": ["node"]
   },
   "include": ["src/**/*.ts"]
 }

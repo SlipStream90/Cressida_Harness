@@ -1,0 +1,10 @@
+{
+  "schema_version": 1,
+  "id": "01JQBX7Y8ZABCDEFGHJKMNPQRS",
+  "ts": "2026-11-29T12:00:00Z",
+  "task_id": "01JQBX7Y8ZABCDEFGHJKMNPQRT",
+  "turn_id": null,
+  "source": "claude",
+  "type": "tool.requested",
+  "payload": { "tool": "git_push", "tier": 2 }
+}

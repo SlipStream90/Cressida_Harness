@@ -108,14 +108,9 @@ jobs:
         run: uv run mypy .
 
       - name: Pytest
-        # Exit 5 is "no tests collected", which is fine until tests exist.
-        shell: bash
-        run: |
-          set +e
-          uv run pytest -q
-          code=$?
-          if [ "$code" -eq 0 ] || [ "$code" -eq 5 ]; then exit 0; fi
-          exit "$code"
+        # No exit-5 tolerance: collecting nothing is a failure, since every PLAN
+        # item ships with tests (CLAUDE.md).
+        run: uv run pytest -q
 
       - name: Complexity (average rank A)
         run: uv run xenon --max-average A --max-modules A --max-absolute B harness_py voiced routerd hwreport

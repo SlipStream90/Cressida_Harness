@@ -25,6 +25,7 @@ Write the tests for <item> from the acceptance criteria in @docs/PRD.md first. R
 **5. Verify.** Run `scripts\verify.ps1` (the Stop hook runs it too, so a failing turn comes back to the agent instead of to you). Red means not done.
 
 **6. Close the slice.**
+- **Tests for this item are in and passing**, and `pnpm test` / `pytest` actually collected them. Check the counts, not the exit code: both runners pass on an empty suite. An item with nothing to assert gets one line in `phase-log.md` saying so.
 - Tick the box in `PLAN.md`.
 - Add a line to `docs/phase-log.md` with the date.
 - `git commit` — one slice per commit.
