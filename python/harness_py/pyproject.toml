@@ -3,7 +3,9 @@ name = "harness_py"
 version = "0.1.0"
 description = "Shared sidecar runtime: JSON-RPC stdio server, generated contracts, logging"
 requires-python = ">=3.11"
-dependencies = []
+# The generated contracts are Pydantic v2 models, so this is a runtime
+# dependency, not a dev one (ARCHITECTURE.md §8A.1, CLAUDE.md stack table).
+dependencies = ["pydantic>=2.9"]
 
 [build-system]
 requires = ["hatchling"]

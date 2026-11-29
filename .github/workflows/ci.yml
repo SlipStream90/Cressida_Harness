@@ -48,6 +48,38 @@ jobs:
       - name: Metrics report (fan-in/fan-out, not a gate yet)
         run: pnpm run quality:report
 
+  # Its own job because the freshness check runs both generators: zod through
+  # Node and Pydantic through uv. Neither language job has the other toolchain.
+  contracts:
+    name: Contracts (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-latest]
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Install pnpm and Node.js
+        uses: pnpm/setup@v3.1.2
+        with:
+          runtime: node@24
+          cache: true
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v9
+        with:
+          enable-cache: true
+
+      - name: Sync the Python workspace
+        working-directory: python
+        run: uv sync --locked --all-packages
+
+      # Regenerates into a scratch directory and compares bytes, so a hand-edited
+      # or unregenerated contract fails here (F-PY-1).
+      - name: Contracts are fresh
+        run: pnpm run contracts:check
+
   python:
     name: Python (${{ matrix.os }})
     runs-on: ${{ matrix.os }}

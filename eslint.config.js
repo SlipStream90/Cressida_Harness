@@ -9,7 +9,16 @@ import tseslint from 'typescript-eslint';
 
 export default tseslint.config(
   {
-    ignores: ['**/dist/**', '**/node_modules/**', 'python/**', '**/*.tsbuildinfo'],
+    ignores: [
+      '**/dist/**',
+      '**/node_modules/**',
+      'python/**',
+      '**/*.tsbuildinfo',
+      // Generated from packages/contracts/schemas and never edited by hand, so
+      // style rules have nothing to act on here. `pnpm contracts:check` is what
+      // guards these files; typecheck still covers them.
+      'packages/contracts/src/generated/**',
+    ],
   },
   js.configs.recommended,
   tseslint.configs.recommended,
@@ -19,6 +28,13 @@ export default tseslint.config(
     languageOptions: {
       sourceType: 'commonjs',
       globals: { module: 'writable', require: 'readonly', __dirname: 'readonly' },
+    },
+  },
+  {
+    // Codegen scripts run in Node, not a browser.
+    files: ['**/*.mjs'],
+    languageOptions: {
+      globals: { process: 'readonly', console: 'readonly' },
     },
   },
   {

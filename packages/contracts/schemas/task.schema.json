@@ -1,0 +1,128 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cressida-harness.invalid/schemas/task.schema.json",
+  "title": "Task",
+  "description": "One unit of agent work against one repo, in one worktree (ARCHITECTURE.md sections 9.1 and 10). Field names are snake_case: this is the wire format shared with the Python sidecars, and it matches the app.db tasks table column for column.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "id",
+    "repo_id",
+    "title",
+    "prompt",
+    "state",
+    "arm_id",
+    "worktree_path",
+    "branch",
+    "base_sha",
+    "created_at",
+    "settled_at",
+    "outcome",
+    "discard_reason"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "integer",
+      "const": 1,
+      "description": "Contract major version (ARCHITECTURE.md section 8A.1 rule 5)."
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$",
+      "description": "Canonical 26-character Crockford base32 ULID, uppercase."
+    },
+    "repo_id": {
+      "type": "string",
+      "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$",
+      "description": "The repo this task runs against."
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Short human label, shown in the lane list and spoken by the voice lane."
+    },
+    "prompt": {
+      "type": "string",
+      "description": "The instruction given to the agent."
+    },
+    "state": {
+      "type": "string",
+      "enum": [
+        "created",
+        "routed",
+        "preparing",
+        "running",
+        "awaiting_approval",
+        "gating",
+        "review_ready",
+        "merged",
+        "discarded",
+        "rework",
+        "failed",
+        "paused"
+      ],
+      "description": "Lifecycle state. The members are exactly the states in ARCHITECTURE.md section 10, lowercased to match the snake_case wire convention. Which transitions are legal is the state machine's business, not this schema's (week 1 item 4)."
+    },
+    "arm_id": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "minLength": 1,
+      "description": "The router arm this task was assigned, or null before it is routed. Arms are identified in rl.db, not here."
+    },
+    "worktree_path": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "minLength": 1,
+      "description": "Absolute path to the harness-owned worktree, or null before PREPARING. Windows paths with spaces are expected."
+    },
+    "branch": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "minLength": 1,
+      "description": "Branch created for this task, or null before PREPARING."
+    },
+    "base_sha": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^[0-9a-f]{40}$",
+      "description": "Full commit the worktree was cut from, or null before PREPARING."
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "settled_at": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date-time",
+      "description": "When the task reached a terminal state, or null while it is still live."
+    },
+    "outcome": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "minLength": 1,
+      "description": "Settled outcome, or null while live. Left as an open string on purpose: the reward ladder that consumes it (F-RL-4) is a v0.6 item and the specs do not enumerate the values, so a generated enum here would freeze a guess. Item 4 pins the vocabulary down with the state machine."
+    },
+    "discard_reason": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "minLength": 1,
+      "description": "Why the work was thrown away, or null when it was not. Open string for the same reason as outcome."
+    }
+  }
+}

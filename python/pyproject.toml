@@ -12,11 +12,17 @@ dev = [
     "pytest>=8.3",
     "xenon>=0.9.3",
     "import-linter>=2.17",
+    "datamodel-code-generator>=0.104",
 ]
 
 [tool.mypy]
 python_version = "3.11"
 strict = true
+# Required, not optional: without it mypy sees pydantic's own
+# BaseModel.__init__(**data: Any) and disallow_any_explicit below rejects every
+# model, including the generated contracts. The plugin synthesises a precise
+# __init__ from the declared fields instead, so the strict flag can stay on.
+plugins = ["pydantic.mypy"]
 warn_unreachable = true
 disallow_any_explicit = true
 namespace_packages = true
@@ -27,7 +33,12 @@ exclude = '(^|/)\.venv/'
 [tool.ruff]
 target-version = "py311"
 line-length = 100
-extend-exclude = [".venv"]
+# The generated contracts carry the schema descriptions verbatim as docstrings,
+# which run past E501 and cannot be wrapped (--wrap-string-literal does not
+# touch docstrings). Style rules have nothing to act on in code no one edits:
+# mypy --strict still covers it, and `pnpm contracts:check` is what guards it.
+# Same call as the ESLint exclusion for packages/contracts/src/generated.
+extend-exclude = [".venv", "harness_py/src/harness_py/contracts"]
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "N", "UP", "B", "A", "C4", "SIM", "TCH", "RUF"]

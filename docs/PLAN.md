@@ -183,7 +183,7 @@ Built alongside the harness, in this order. Each milestone unlocks a harness cap
 
 - [x] Create the monorepo: `packages/{contracts,server,web}` (pnpm, TS) + `python/{harness_py,voiced,routerd,hwreport}` (uv) + `docs/` (move these three docs into `docs/`).
 - [x] CI: Windows + Linux runners; TS: `tsc --strict`, ESLint, vitest; Python: ruff, mypy, pytest; complexity/duplication/cycle gates with your thresholds in both languages. The contract-codegen freshness check (`pnpm contracts:check`) lands with item 3, which creates the schemas and the generator — there is nothing to check until then, and `verify.ps1` reports it as skipped.
-- [ ] `contracts/`: JSON Schemas for `HarnessEvent`, task, approval; generate zod/TS + Pydantic.
+- [x] `contracts/`: JSON Schemas for `HarnessEvent`, task, approval; generate zod/TS + Pydantic. `pnpm contracts:check` regenerates into a scratch directory and compares bytes, so it catches a hand-edited generated file as well as a stale one; it runs in its own CI job because it needs both toolchains.
 - [ ] `domain/` types and task state machine (pure, fully unit-tested).
 - [ ] `store/` with `app.db` schema v1, outbox table, migration runner, snapshot helper.
 - [ ] `rl-log/` with `rl.db` schema v1 (episodes, outcomes, arms, policies).

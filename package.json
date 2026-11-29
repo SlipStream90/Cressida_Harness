@@ -10,6 +10,8 @@
   "scripts": {
     "typecheck": "tsc -b",
     "lint": "eslint .",
+    "contracts:gen": "node packages/contracts/generate.mjs",
+    "contracts:check": "node packages/contracts/generate.mjs --check",
     "test": "vitest run --passWithNoTests",
     "verify": "pnpm run typecheck && pnpm run lint && pnpm run test && pnpm run quality",
     "quality": "depcruise packages --config .dependency-cruiser.cjs --output-type err && jscpd packages python",
@@ -23,6 +25,7 @@
     "dependency-cruiser": "^18.9.0",
     "eslint": "^10.16.0",
     "jscpd": "^5.4.3",
+    "json-schema-to-zod": "^2.8.1",
     "typescript": "npm:@typescript/typescript6@^6.0.2",
     "typescript-eslint": "^8.74.0",
     "vitest": "^5.1.2"

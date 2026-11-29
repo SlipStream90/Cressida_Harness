@@ -119,19 +119,23 @@ python/                      (uv workspace, Python 3.11+)
 Every adapter emits `HarnessEvent`. All consumers read only this type.
 
 ```ts
-// packages/contracts — generated from harness-event.schema.json (also generated as Pydantic for Python)
+// packages/contracts/src/generated/harness-event.ts — GENERATED from
+// harness-event.schema.json, and generated as Pydantic for Python from the same
+// file. Shown here abridged: the real output carries every description as
+// .describe() and is never edited by hand.
 export const HarnessEvent = z.object({
-  id: z.string(),                 // ulid
-  ts: z.string().datetime(),
-  taskId: z.string(),
-  turnId: z.string().nullable(),
+  schema_version: z.literal(1),
+  id: z.string().regex(/^[0-9A-HJKMNP-TV-Z]{26}$/),   // ULID
+  ts: z.string().datetime({ offset: true }),
+  task_id: z.string().regex(/^[0-9A-HJKMNP-TV-Z]{26}$/),
+  turn_id: z.union([z.string(), z.null()]),
   source: z.enum(["claude","codex","opencode","acp","cressida","harness","voice","router","hardware"]),
-  type: EventType,
-  payload: z.record(z.unknown()), // type-specific, validated per type
-});
+  type: z.enum([/* the EventType table below */]),
+  payload: z.record(z.string(), z.unknown()), // type-specific, validated per type
+}).strict();
 ```
 
-On the wire (JSONL, WebSocket, sidecar RPC) field names are **snake_case** so Python consumers read them natively; the TS layer maps to camelCase at the boundary.
+On the wire (JSONL, WebSocket, sidecar RPC) field names are **snake_case** so Python consumers read them natively. The generated zod type above is therefore snake_case too, since generation is mechanical: camelCase is a `domain/` concern and the mapping happens at that boundary, not in `contracts/`.
 
 | `EventType` | Payload highlights | Consumers |
 |---|---|---|
@@ -232,7 +236,11 @@ The harness core is TypeScript, but **it must work with Cressida-style Python co
 
 ### 8A.1 Rules
 1. **Language-neutral contracts only.** Everything that crosses the TS/Python boundary is defined as JSON Schema in `packages/contracts/schemas/`: goal contract, `HarnessEvent`, Cressida events, sidecar RPC messages, router request/response, hardware report payloads.
-2. **Generated types on both sides.** CI generates zod + TS types (`json-schema-to-zod`) and Pydantic v2 models (`datamodel-code-generator`) from the same schemas, and fails if the generated files are stale. Python packages import the models from `harness_py.contracts`, which Cressida can depend on too.
+2. **Generated types on both sides.** `pnpm contracts:gen` generates zod + TS types (`json-schema-to-zod`) and Pydantic v2 models (`datamodel-code-generator`) from the same schemas; `pnpm contracts:check` regenerates into a scratch directory and compares bytes, so CI fails on stale **or hand-edited** output. Python packages import the models from `harness_py.contracts`, which Cressida can depend on too. **Measured 2026-11-29, and the reason the generator is a script rather than two CLI calls:**
+   - Neither generator can express an unconstrained object without `Any`: zod gets `z.any()` and Pydantic gets `dict[str, Any]`, whatever the schema says (`true`, `{}` and `{"not": false}` were all tried). The generator substitutes `z.unknown()` and `dict[str, object]`, which is what §6 specifies and what this project's own rules require. Deterministic, so the byte comparison still holds.
+   - `datamodel-code-generator` reads every file in the input directory as a schema, so `schemas/` holds nothing else, and it refuses to merge several schemas into one module, so it writes a package whose `__init__.py` the generator fills with re-exports to make the `harness_py.contracts` import path in this rule true.
+   - **`mypy` needs `plugins = ["pydantic.mypy"]`.** Without it, mypy sees pydantic's own `BaseModel.__init__(**data: Any)` and `disallow_any_explicit` rejects every model, generated or hand-written — a five-line model fails. The plugin synthesises a precise `__init__` instead, so the strict flag stays on.
+   - Generated code is excluded from **ESLint and `ruff check`** but not from `tsc` or `mypy`: style rules have nothing to act on in files no one edits, and the schema descriptions become docstrings far past any line limit (`--wrap-string-literal` does not touch docstrings). `contracts:check` is what guards those files.
 3. **snake_case on the wire,** ISO-8601 UTC timestamps, ULIDs for IDs, UTF-8 JSONL for streams. No pickles, no language-specific serialisation.
 4. **Transport options, in order of preference:**
    - **JSON-RPC 2.0 over stdio** for sidecars the harness launches (`voiced`, `routerd`, `hwreport`, Python adapters).
