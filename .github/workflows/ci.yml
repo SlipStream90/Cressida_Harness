@@ -66,8 +66,11 @@ jobs:
           runtime: node@24
           cache: true
 
+      # Pinned to an exact version: setup-uv publishes no floating major tag past
+      # v7, so @v8, @v9 and @v10 do not resolve and the job dies in "Set up job"
+      # before any step runs. Measured against the tag refs, 2026-11-29.
       - name: Install uv
-        uses: astral-sh/setup-uv@v9
+        uses: astral-sh/setup-uv@v10.4.0
         with:
           enable-cache: true
 
@@ -93,8 +96,11 @@ jobs:
     steps:
       - uses: actions/checkout@v6
 
+      # Pinned to an exact version: setup-uv publishes no floating major tag past
+      # v7, so @v8, @v9 and @v10 do not resolve and the job dies in "Set up job"
+      # before any step runs. Measured against the tag refs, 2026-11-29.
       - name: Install uv
-        uses: astral-sh/setup-uv@v9
+        uses: astral-sh/setup-uv@v10.4.0
         with:
           enable-cache: true
 
